@@ -5,7 +5,28 @@
 
 const getRandomResponse = (responses) => responses[Math.floor(Math.random() * responses.length)];
 
-const processMessage = (msg) => {
+const processMessage = (msg, retrievalResult = null) => {
+    // 0. DEMO DATABASE RETRIEVAL INTENT & RESULT
+    if (retrievalResult) {
+        if (retrievalResult.records && retrievalResult.records.length > 0) {
+            const recordsSummary = retrievalResult.records.map((r, i) => 
+                `${i + 1}. Reference: ${r.demoReference} (${r.documentType})\n• Name: ${r.name}\n• DOB: ${r.dateOfBirth || 'N/A'}\n• State: ${r.state || 'N/A'} (${r.constituency || 'N/A'})\n• Address: ${r.address || 'N/A'}`
+            ).join('\n\n');
+
+            return {
+                thought: `Demo database retrieval successful. Retrieved ${retrievalResult.records.length} sample record(s) for query "${retrievalResult.query}".`,
+                response: `Fictional Demo Record(s) Retrieved from Database:\n\n${recordsSummary}\n\n⚠️ DISCLAIMER: This is simulated fictional sample data (isDemo: true) for testing VoteMate AI. It does not represent a real identity or real voter registration.`,
+                quickReplies: ["Look up Aarav Sharma", "Find DEMO-AADHAAR-101", "How to register?"]
+            };
+        } else {
+            return {
+                thought: `Demo database retrieval: No matching sample record for "${retrievalResult.query}".`,
+                response: `No matching sample record was found in the demo database for "${retrievalResult.query}".\n\n• The VoteMate AI database contains 141 fictional demo records across 7 categories.\n• You can search for demo profiles like "Aarav Sharma" or "Priya Patel", or references like "DEMO-AADHAAR-101" and "DEMO-VOTER-101".`,
+                quickReplies: ["Look up Aarav Sharma", "Find DEMO-AADHAAR-101", "How to register?"]
+            };
+        }
+    }
+
     const text = msg.toLowerCase();
     
     // Heuristic Matching Engine

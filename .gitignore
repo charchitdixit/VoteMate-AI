@@ -25,6 +25,10 @@ pnpm-debug.log*
 client/build_output.txt
 query
 
+# Local backups
+*.bak
+*.bak*
+
 # Local editor and OS files
 .vscode/
 .idea/

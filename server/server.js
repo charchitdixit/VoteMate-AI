@@ -3,11 +3,18 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
+const dns = require('dns');
+
+// DNS fallback for reliable Atlas SRV record resolution on Windows
+try {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+} catch {}
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 const chatRoutes = require('./routes/chatRoutes');
 const authRoutes = require('./routes/authRoutes');
+const demoIdentityRoutes = require('./routes/demoIdentityRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -109,6 +116,7 @@ app.get('/health', (req, res) => {
 
 app.use('/api/chat', chatRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/demo-identity', demoIdentityRoutes);
 
 // 404 handler
 app.use((req, res) => {

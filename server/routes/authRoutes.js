@@ -1,11 +1,17 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const auth = require('../middleware/auth');
 
 // Signup
 router.post('/signup', async (req, res) => {
+    // Fast database readiness guard
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({ error: 'Database offline. Please try again shortly.' });
+    }
+
     try {
         const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -40,6 +46,11 @@ router.post('/signup', async (req, res) => {
 
 // Login
 router.post('/login', async (req, res) => {
+    // Fast database readiness guard
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({ error: 'Database offline. Please try again shortly.' });
+    }
+
     try {
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
         const password = typeof req.body.password === 'string' ? req.body.password : '';
